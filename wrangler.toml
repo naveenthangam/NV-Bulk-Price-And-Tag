@@ -1,0 +1,63 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Bulk Price & Tag Scheduler — Cloudflare Workers configuration
+#
+# Before deploying:
+#   1. npm run d1:create        → paste the database_id below
+#   2. npm run queues:create    → creates bpts-jobs + bpts-jobs-dlq
+#   3. npm run r2:create        → creates the bpts-files bucket
+#   4. wrangler secret put SHOPIFY_API_KEY
+#      wrangler secret put SHOPIFY_API_SECRET
+#   5. Update SHOPIFY_APP_URL below with your workers.dev / custom domain URL
+# ─────────────────────────────────────────────────────────────────────────────
+
+name = "bulk-price-tag-scheduler"
+main = "./workers/app.ts"
+compatibility_date = "2025-04-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Static client assets produced by `react-router build`
+[assets]
+directory = "./build/client"
+
+[observability]
+enabled = true
+
+# ── Plain-text vars (secrets go in `wrangler secret put` / .dev.vars) ────────
+[vars]
+SHOPIFY_APP_URL = "https://bulk-price-tag-scheduler.nvtrends.workers.dev"
+SHOPIFY_SCOPES = "read_products,write_products,write_discounts"
+SHOPIFY_API_VERSION = "2025-10"
+# "true" creates test billing charges (no real money). Set "false" at launch to
+# bill real merchants. NOTE: this flag does NOT affect whether the Billing API
+# is available — that requires the app's Distribution to be set to Public in the
+# Dev Dashboard (verified: both true/false fail with "no public distribution"
+# until distribution is set).
+BILLING_TEST = "false"
+
+# ── D1 database ──────────────────────────────────────────────────────────────
+[[d1_databases]]
+binding = "DB"
+database_name = "bpts-db"
+database_id = "d3041f3f-c7f2-414e-bf2b-04e73391e93b"
+migrations_dir = "migrations"
+
+# ── Queue: heavy work (price/tag mutations, exports) ─────────────────────────
+[[queues.producers]]
+binding = "JOB_QUEUE"
+queue = "bpts-jobs"
+
+[[queues.consumers]]
+queue = "bpts-jobs"
+max_batch_size = 5        # messages per consumer invocation (each msg = 1 work batch)
+max_batch_timeout = 5     # seconds to wait filling a batch
+max_retries = 5           # then the message goes to the DLQ
+dead_letter_queue = "bpts-jobs-dlq"
+
+# ── R2: CSV import/export files ──────────────────────────────────────────────
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "bpts-files"
+
+# ── Cron: fires every minute to promote due schedules into queue jobs ────────
+[triggers]
+crons = ["* * * * *"]

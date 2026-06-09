@@ -1,0 +1,17 @@
+api_version = "2026-04"
+
+[[extensions]]
+name = "Discount code blocker"
+handle = "discount-code-blocker"
+type = "function"
+uid = "c5631edd-e6d1-4f7a-485f-d4fb33345aba4ca68386"
+description = "Blocks discount codes on carts that contain a product affected by an active price change."
+
+  [[extensions.targeting]]
+  target = "cart.lines.discounts.generate.run"
+  input_query = "src/cart_lines_discounts_generate_run.graphql"
+  export = "cart-lines-discounts-generate-run"
+
+  [extensions.build]
+  command = ""
+  path = "dist/function.wasm"

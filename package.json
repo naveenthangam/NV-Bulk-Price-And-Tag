@@ -1,0 +1,42 @@
+{
+  "name": "bulk-price-tag-scheduler",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shopify public app: bulk price updates, scheduled sales with auto-revert, and bulk tag management. Runs on Cloudflare Workers.",
+  "scripts": {
+    "dev": "react-router dev",
+    "build": "react-router build",
+    "preview": "npm run build && vite preview",
+    "deploy": "npm run build && wrangler deploy",
+    "typecheck": "react-router typegen && tsc",
+    "db:migrate:local": "wrangler d1 migrations apply bpts-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply bpts-db --remote",
+    "queues:create": "wrangler queues create bpts-jobs && wrangler queues create bpts-jobs-dlq",
+    "r2:create": "wrangler r2 bucket create bpts-files",
+    "d1:create": "wrangler d1 create bpts-db",
+    "cf-typegen": "wrangler types"
+  },
+  "dependencies": {
+    "@shopify/polaris": "^13.9.5",
+    "@shopify/shopify_function": "~2.0.0",
+    "isbot": "^5.1.17",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router": "^7.5.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.2.0",
+    "@cloudflare/workers-types": "^4.20250410.0",
+    "@react-router/dev": "^7.5.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0",
+    "vite-tsconfig-paths": "^5.1.4",
+    "wrangler": "^4.10.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -1,0 +1,764 @@
+/*
+ * Lightweight modern/colorful accent layer on top of Polaris.
+ * No framework, no runtime — just CSS. Polaris keeps handling structure and
+ * accessibility; these classes add the gradient progress bar, colored pill
+ * badges and card polish used on the jobs screen and elsewhere.
+ */
+
+/*
+ * Rebrand Polaris itself by overriding its design tokens (loaded after Polaris,
+ * so these win). Recolors every primary button, link and focus ring app-wide to
+ * the brand green — no component edits, no dependencies.
+ *
+ * Premium primary button: Polaris' default primary is flat (inset bevels + a
+ * hard near-black 1px border over the fill, no elevation). We override the
+ * brand-only tokens it already exposes — the gloss gradient, the resting shadow
+ * and the pressed shadow — to give it a glossy top highlight, a brand-green edge
+ * ring (instead of the muddy near-black one) and a soft green-tinted lift.
+ * Success/critical primary buttons override these same vars locally, so the
+ * destructive "Downgrade"/delete buttons keep their red flat look untouched.
+ */
+:root,
+.p-theme-light {
+  --p-color-bg-fill-brand: #2fa355;
+  --p-color-bg-fill-brand-hover: #2a974c;
+  --p-color-bg-fill-brand-active: #1f7d3f;
+  --p-color-bg-fill-brand-selected: #1f7d3f;
+  --p-color-text-link: #1f7d3f;
+  --p-color-text-link-hover: #1a6b36;
+  --p-color-text-link-active: #155a2d;
+  --p-color-border-focus: #2fa355;
+
+  /* Glossy top highlight → subtle bottom shade (overlays the green fill). */
+  --p-color-button-gradient-bg-fill:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.26) 0%,
+      rgba(255, 255, 255, 0.07) 42%,
+      rgba(0, 0, 0, 0.04) 72%,
+      rgba(0, 0, 0, 0.14) 100%
+    );
+  /* Resting: inner top highlight + soft inner bottom shade + brand-green edge
+     ring (replaces Polaris' near-black border) + crisp contact + green lift. */
+  --p-shadow-button-primary:
+    0 0.0625rem 0 0.09375rem rgba(255, 255, 255, 0.32) inset,
+    0 -0.0625rem 0 0.0625rem rgba(6, 46, 24, 0.20) inset,
+    0 0 0 0.0625rem rgba(22, 112, 56, 0.9) inset,
+    0 1px 2px rgba(8, 40, 20, 0.22),
+    0 5px 14px -3px rgba(20, 120, 60, 0.45);
+  /* Pressed: gentle inner shadow instead of the default hard 3px black line. */
+  --p-shadow-button-primary-inset:
+    0 0.125rem 0.3125rem rgba(6, 46, 24, 0.32) inset,
+    0 0 0 0.0625rem rgba(22, 112, 56, 0.95) inset;
+}
+
+/* ── Premium primary button: motion + hover glow ──────────────────────────── */
+.Polaris-Button--variantPrimary {
+  transition:
+    transform 120ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+.Polaris-Button--variantPrimary:hover {
+  transform: translateY(-1px);
+}
+/* Stronger green lift on hover — brand only (skip success/critical tones). */
+.Polaris-Button--variantPrimary:not(.Polaris-Button--toneCritical):not(
+    .Polaris-Button--toneSuccess
+  ):hover {
+  box-shadow:
+    0 0.0625rem 0 0.09375rem rgba(255, 255, 255, 0.36) inset,
+    0 -0.0625rem 0 0.0625rem rgba(6, 46, 24, 0.2) inset,
+    0 0 0 0.0625rem rgba(22, 112, 56, 0.95) inset,
+    0 2px 4px rgba(8, 40, 20, 0.24),
+    0 10px 22px -4px rgba(20, 120, 60, 0.52);
+}
+.Polaris-Button--variantPrimary:active {
+  transform: translateY(0);
+}
+/* Disabled: drop the lift/glow so it reads as inert. */
+.Polaris-Button--variantPrimary:disabled,
+.Polaris-Button--variantPrimary[aria-disabled="true"] {
+  box-shadow: 0 0 0 0.0625rem rgba(0, 0, 0, 0.08) inset;
+  transform: none;
+}
+
+:root {
+  /* Light-green brand accent (buttons, gradients, accents). */
+  --bpts-accent: #43c06b;
+  --bpts-accent-2: #2fa355;
+  --bpts-success-bg: #e3f5e1;
+  --bpts-success-fg: #0c5132;
+  --bpts-info-bg: #e6effc;
+  --bpts-info-fg: #1f3a8a;
+  --bpts-warning-bg: #fdf2dc;
+  --bpts-warning-fg: #8a6116;
+  --bpts-critical-bg: #fde7e7;
+  --bpts-critical-fg: #8a1f1f;
+  --bpts-magic-bg: #f1e9ff;
+  --bpts-magic-fg: #4a2a8a;
+  --bpts-neutral-bg: #eceef1;
+  --bpts-neutral-fg: #3a3f47;
+}
+
+/* ── Pill / labeled value ─────────────────────────────────────────────────── */
+.bpts-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  background: var(--bpts-neutral-bg);
+  color: var(--bpts-neutral-fg);
+}
+.bpts-pill--info { background: var(--bpts-info-bg); color: var(--bpts-info-fg); }
+.bpts-pill--success { background: var(--bpts-success-bg); color: var(--bpts-success-fg); }
+.bpts-pill--warning { background: var(--bpts-warning-bg); color: var(--bpts-warning-fg); }
+.bpts-pill--critical { background: var(--bpts-critical-bg); color: var(--bpts-critical-fg); }
+.bpts-pill--magic { background: var(--bpts-magic-bg); color: var(--bpts-magic-fg); }
+
+.bpts-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.bpts-field__label {
+  font-size: 0.8125rem;
+  color: #6b7177;
+}
+
+/* ── Gradient progress bar ────────────────────────────────────────────────── */
+.bpts-progress {
+  position: relative;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: #eceef1;
+  overflow: hidden;
+}
+.bpts-progress__bar {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--bpts-accent), var(--bpts-accent-2));
+  transition: width 0.4s ease;
+}
+.bpts-progress--indeterminate .bpts-progress__bar {
+  width: 40% !important;
+  animation: bpts-indeterminate 1.2s ease-in-out infinite;
+}
+@keyframes bpts-indeterminate {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(280%); }
+}
+
+/* ── Run-state icon chip ──────────────────────────────────────────────────── */
+.bpts-run-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, var(--bpts-accent), var(--bpts-accent-2));
+}
+.bpts-run-icon--live { animation: bpts-pulse 1.6s ease-in-out infinite; }
+.bpts-run-icon--completed { background: linear-gradient(135deg, #2fb344, #1a8f3c); }
+.bpts-run-icon--warning { background: linear-gradient(135deg, #f0b429, #d9930a); }
+.bpts-run-icon--failed { background: linear-gradient(135deg, #e35d5d, #c23b3b); }
+.bpts-run-icon--cancelled { background: #9aa0a6; }
+.bpts-run-icon svg { display: block; }
+
+/* Per-variant inline price editor rows */
+.bpts-edit-row {
+  padding: 0.75rem 1rem;
+}
+.bpts-edit-row:hover {
+  background: #fafbfc;
+}
+.bpts-thumb-empty {
+  display: inline-block;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: #eef0f4;
+  flex: 0 0 auto;
+}
+
+/* Items-section leading icon chip */
+.bpts-sheet-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #eef0f4;
+  color: #4f46e5;
+}
+@keyframes bpts-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(47, 163, 85, 0.45); }
+  50% { box-shadow: 0 0 0 6px rgba(47, 163, 85, 0); }
+}
+
+/* ── Sheet/items row + footer ─────────────────────────────────────────────── */
+.bpts-sheet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #e3e5e8;
+  border-radius: 12px;
+  background: #fafbfc;
+}
+.bpts-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Subtle lift on Polaris cards for a more modern feel. */
+.Polaris-ShadowBevel::after { transition: box-shadow 0.2s ease; }
+
+/* ── Dashboard stat tiles ─────────────────────────────────────────────────── */
+.bpts-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1rem 1.1rem;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #e3e5e8;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.bpts-stat:hover {
+  box-shadow: 0 6px 18px rgba(16, 24, 40, 0.1);
+  transform: translateY(-1px);
+}
+.bpts-stat__top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.bpts-stat__icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, var(--bpts-accent), var(--bpts-accent-2));
+}
+.bpts-stat__label {
+  font-size: 0.8125rem;
+  color: #6b7177;
+}
+.bpts-stat__value {
+  font-size: 1.6rem;
+  font-weight: 750;
+  line-height: 1.1;
+  color: #1a1c1e;
+}
+/* ── Wizard: numbered section header ──────────────────────────────────────── */
+.bpts-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.bpts-step__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, var(--bpts-accent), var(--bpts-accent-2));
+}
+.bpts-step__num--muted { background: #c3c7cf; }
+
+/* ── Wizard: method picker cards ──────────────────────────────────────────── */
+.bpts-method-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+@media (min-width: 900px) {
+  .bpts-method-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.bpts-method-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.9rem;
+  border-radius: 14px;
+  border: 1.5px solid #e3e5e8;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  text-align: left;
+  width: 100%;
+}
+.bpts-method-card:hover { border-color: #c3b9ff; transform: translateY(-1px); }
+.bpts-method-card--active {
+  border-color: var(--bpts-accent);
+  box-shadow: 0 0 0 3px rgba(47, 163, 85, 0.18);
+}
+.bpts-method-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--bpts-accent), var(--bpts-accent-2));
+}
+.bpts-method-card__title { font-weight: 650; font-size: 0.9rem; color: #1a1c1e; }
+.bpts-method-card__desc { font-size: 0.78rem; color: #6b7177; line-height: 1.35; }
+.bpts-method-card__check {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  color: var(--bpts-accent);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.bpts-method-card--active .bpts-method-card__check { opacity: 1; }
+
+/* ── Wizard: choice rows (§3/§4 radio options) ────────────────────────────── */
+.bpts-choice {
+  border: 1.5px solid #e3e5e8;
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.bpts-choice--active { border-color: var(--bpts-accent); background: #f7f8ff; }
+
+/* ── Storefront preview ───────────────────────────────────────────────────── */
+.bpts-sf {
+  position: sticky;
+  top: 1rem;
+}
+.bpts-sf-card {
+  display: flex;
+  gap: 0.85rem;
+  padding: 0.85rem;
+  border: 1px solid #e3e5e8;
+  border-radius: 14px;
+  background: #fff;
+  align-items: center;
+}
+.bpts-sf-card + .bpts-sf-card { margin-top: 0.6rem; }
+.bpts-sf-card__img {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #eef0f4;
+}
+.bpts-sf-card__body { min-width: 0; flex: 1 1 auto; }
+.bpts-sf-card__title {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: #1a1c1e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bpts-sf-prices { display: flex; align-items: baseline; gap: 0.5rem; margin-top: 0.25rem; }
+.bpts-sf-price--new { font-weight: 750; font-size: 1.05rem; color: #c0392b; }
+.bpts-sf-price--plain { font-weight: 750; font-size: 1.05rem; color: #1a1c1e; }
+.bpts-sf-price--old { font-size: 0.85rem; color: #8a9099; text-decoration: line-through; }
+.bpts-sf-badge {
+  display: inline-block;
+  margin-top: 0.45rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fff;
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+.bpts-sf-note { font-size: 0.75rem; color: #8a9099; margin-top: 0.1rem; }
+
+/* ── Plans: equal-height plan tiles with footer-aligned CTA (fixes button row) ─ */
+.bpts-plan-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+  padding: 1.1rem;
+  border-radius: 14px;
+  border: 1px solid #e3e5e8;
+  background: #fff;
+}
+.bpts-plan-card--current {
+  background: #f7f8ff;
+  border-color: #c3b9ff;
+}
+/* Pins every plan's button to the same baseline regardless of feature-list length */
+.bpts-plan-card__cta {
+  margin-top: auto;
+}
+
+/* ── Floating support / chat widget ───────────────────────────────────────── */
+.bpts-support {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 400;
+  display: grid;
+  gap: 12px;
+  justify-items: end;
+}
+.bpts-support__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border: none;
+  border-radius: 999px;
+  color: #fff;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--bpts-accent), var(--bpts-accent-2));
+  box-shadow: 0 8px 24px rgba(47, 163, 85, 0.4);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.bpts-support__trigger:hover {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 12px 30px rgba(47, 163, 85, 0.5);
+}
+.bpts-support__panel {
+  width: min(360px, calc(100vw - 32px));
+  background: #fff;
+  border: 1px solid #e3e5e8;
+  border-radius: 16px;
+  box-shadow: 0 18px 50px rgba(16, 24, 40, 0.22);
+  padding: 1.1rem 1.2rem 1.2rem;
+}
+.bpts-support__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.bpts-support__eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--bpts-success-fg);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.bpts-support__title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #1a1c1e;
+}
+.bpts-support__close {
+  border: none;
+  background: transparent;
+  font-size: 1.3rem;
+  line-height: 1;
+  color: #6b7177;
+  cursor: pointer;
+  padding: 0.1rem 0.35rem;
+  border-radius: 8px;
+}
+.bpts-support__close:hover { background: #f1f1f3; color: #1a1c1e; }
+.bpts-support__hint {
+  margin: 0.5rem 0 0.85rem;
+  font-size: 0.82rem;
+  color: #6b7177;
+}
+.bpts-support__hint a { color: var(--p-color-text-link, #4f46e5); }
+.bpts-support__label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #3a3f47;
+  margin-bottom: 0.6rem;
+}
+.bpts-support__input {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.5rem 0.65rem;
+  font: inherit;
+  font-size: 0.875rem;
+  color: #1a1c1e;
+  border: 1px solid #c9ccd1;
+  border-radius: 9px;
+  background: #fff;
+  box-sizing: border-box;
+  resize: vertical;
+}
+.bpts-support__input:focus {
+  outline: none;
+  border-color: var(--bpts-accent);
+  box-shadow: 0 0 0 3px rgba(47, 163, 85, 0.18);
+}
+.bpts-support__err {
+  margin: -0.3rem 0 0.6rem;
+  font-size: 0.78rem;
+  color: var(--bpts-critical-fg);
+}
+.bpts-support__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+.bpts-support__btn {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.45rem 0.9rem;
+  border-radius: 9px;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.bpts-support__btn--secondary {
+  background: #fff;
+  border-color: #c9ccd1;
+  color: #3a3f47;
+}
+.bpts-support__btn--secondary:hover { background: #f6f6f7; }
+.bpts-support__btn--primary {
+  background: linear-gradient(135deg, var(--bpts-accent), var(--bpts-accent-2));
+  color: #fff;
+}
+.bpts-support__btn--primary:hover { filter: brightness(1.05); }
+.bpts-support__sent {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.6rem 0;
+  font-size: 0.875rem;
+  color: #3a3f47;
+}
+.bpts-support__sent strong { color: var(--bpts-success-fg); }
+
+/* ── Premium job table (Dashboard recent jobs + Jobs page) ────────────────── */
+.bpts-jobs-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+.bpts-jobs {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.bpts-jobs thead th {
+  text-align: left;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8a9099;
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid #e7e9ec;
+  white-space: nowrap;
+  background: #fcfcfd;
+}
+.bpts-jobs thead th.bpts-jobs__r,
+.bpts-jobs td.bpts-jobs__r {
+  text-align: right;
+}
+.bpts-jobs tbody td {
+  padding: 0.7rem 0.7rem;
+  border-bottom: 1px solid #f0f1f3;
+  vertical-align: middle;
+  color: #1a1c1e;
+  white-space: nowrap;
+}
+.bpts-jobs tbody tr:last-child td {
+  border-bottom: none;
+}
+.bpts-jobs tbody tr {
+  transition: background 0.12s ease;
+}
+.bpts-jobs tbody tr:hover {
+  background: #f6fbf7;
+}
+.bpts-jobs__id {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--p-color-text-link, #1f7d3f);
+  text-decoration: none;
+}
+.bpts-jobs__id:hover {
+  text-decoration: underline;
+}
+.bpts-jobs__type {
+  color: #6b7177;
+}
+.bpts-jobs__sub {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.78rem;
+  color: #8a9099;
+}
+.bpts-jobs__date {
+  color: #6b7177;
+  font-variant-numeric: tabular-nums;
+}
+.bpts-jobs__muted {
+  color: #b4b9c0;
+}
+.bpts-jobs__progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  justify-content: flex-end;
+}
+.bpts-jobs__progress .bpts-progress {
+  width: 60px;
+  height: 6px;
+  flex: 0 0 auto;
+}
+.bpts-jobs__count {
+  font-variant-numeric: tabular-nums;
+  color: #3a3f47;
+}
+.bpts-jobs__failed {
+  color: var(--bpts-critical-fg);
+  font-weight: 600;
+}
+/* Header strip above an edge-to-edge (padding:0) table card */
+.bpts-jobs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.1rem 0.8rem;
+}
+.bpts-jobs-head a {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--p-color-text-link, #1f7d3f);
+  text-decoration: none;
+}
+.bpts-jobs-head a:hover {
+  text-decoration: underline;
+}
+.bpts-jobs-empty {
+  padding: 0.25rem 1.1rem 1.25rem;
+}
+/* Footer strip (pagination) under an edge-to-edge table */
+.bpts-jobs-foot {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid #f0f1f3;
+}
+
+/* ── Preview table specifics (reuses the .bpts-jobs shell) ────────────────── */
+.bpts-jobs td.bpts-pv-product,
+.bpts-jobs td.bpts-pv-tagcell,
+.bpts-jobs td.bpts-pv-note {
+  white-space: normal;
+}
+.bpts-jobs td.bpts-pv-product {
+  max-width: 260px;
+}
+.bpts-jobs td.bpts-pv-tagcell {
+  max-width: 220px;
+}
+.bpts-jobs td.bpts-pv-note {
+  max-width: 220px;
+}
+.bpts-pv-title {
+  font-weight: 600;
+  color: #1a1c1e;
+}
+.bpts-pv-row--skipped td {
+  background: #fbfbfc;
+}
+.bpts-pv-row--skipped .bpts-pv-title {
+  color: #9aa0a6;
+  text-decoration: line-through;
+}
+.bpts-pv-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+.bpts-pv-old {
+  color: #9aa0a6;
+  text-decoration: line-through;
+}
+.bpts-pv-arrow {
+  color: #c3c7cf;
+}
+.bpts-pv-new {
+  font-weight: 700;
+  color: #1a1c1e;
+}
+.bpts-pv-new--down {
+  color: #1f7d3f;
+}
+.bpts-pv-new--up {
+  color: #b3471f;
+}
+.bpts-pv-muted {
+  color: #b4b9c0;
+}
+.bpts-pv-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.bpts-tag {
+  display: inline-block;
+  padding: 0.05rem 0.45rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  background: #eef0f4;
+  color: #3a3f47;
+  white-space: nowrap;
+}
+.bpts-pv-skip-badge {
+  display: inline-block;
+  margin-left: 0.45rem;
+  padding: 0.02rem 0.42rem;
+  border-radius: 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background: var(--bpts-neutral-bg);
+  color: var(--bpts-neutral-fg);
+  vertical-align: middle;
+}
+.bpts-pv-note {
+  color: #8a6116;
+  font-size: 0.82rem;
+}
+.bpts-pv-note--error {
+  color: var(--bpts-critical-fg);
+}
+
+.bpts-stat--info .bpts-stat__icon { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+.bpts-stat--success .bpts-stat__icon { background: linear-gradient(135deg, #2fb344, #1a8f3c); }
+.bpts-stat--critical .bpts-stat__icon { background: linear-gradient(135deg, #e35d5d, #c23b3b); }
+.bpts-stat--magic .bpts-stat__icon { background: linear-gradient(135deg, #a855f7, #7c3aed); }
+.bpts-stat--critical .bpts-stat__value { color: #c23b3b; }

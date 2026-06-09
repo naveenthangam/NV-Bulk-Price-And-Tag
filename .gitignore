@@ -1,0 +1,11 @@
+node_modules/
+build/
+.react-router/
+.wrangler/
+.dev.vars
+*.local
+.DS_Store
+worker-configuration.d.ts
+.env
+.env.*
+!.dev.vars.example

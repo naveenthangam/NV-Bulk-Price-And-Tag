@@ -1,0 +1,17 @@
+# Copy to `.dev.vars` for local development (`npm run dev`).
+# NEVER commit .dev.vars — it contains your app secret.
+
+# From your Partner Dashboard → Apps → [your app] → Client credentials
+SHOPIFY_API_KEY=your_client_id_here
+SHOPIFY_API_SECRET=your_client_secret_here
+
+# Public HTTPS URL of the app. For local dev, run a tunnel, e.g.:
+#   cloudflared tunnel --url http://localhost:8080
+# and paste the generated https URL here AND in the Partner Dashboard app URLs.
+SHOPIFY_APP_URL=https://your-tunnel-url.trycloudflare.com
+
+SHOPIFY_SCOPES=read_products,write_products
+SHOPIFY_API_VERSION=2025-10
+
+# Test charges while developing (required on dev stores)
+BILLING_TEST=true

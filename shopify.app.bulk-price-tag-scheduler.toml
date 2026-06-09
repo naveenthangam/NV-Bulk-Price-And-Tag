@@ -1,0 +1,33 @@
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = "985a175bcbd6622d550196570152f7ff"
+name = "Bulk Price & Tag Scheduler"
+application_url = "https://bulk-price-tag-scheduler.nvtrends.workers.dev"
+embedded = true
+
+[access_scopes]
+# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
+scopes = "read_products,write_products,write_discounts"
+
+[auth]
+redirect_urls = [
+  "https://bulk-price-tag-scheduler.nvtrends.workers.dev/auth/callback"
+]
+
+# Mandatory compliance (GDPR) webhooks + uninstall.
+[webhooks]
+api_version = "2025-10"
+
+  [[webhooks.subscriptions]]
+  topics = ["app/uninstalled"]
+  uri = "/webhooks"
+
+  [[webhooks.subscriptions]]
+  compliance_topics = ["customers/data_request", "customers/redact", "shop/redact"]
+  uri = "/webhooks"
+
+[pos]
+embedded = false
+
+[build]
+automatically_update_urls_on_dev = false
