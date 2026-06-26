@@ -20,7 +20,7 @@ compatibility_flags = ["nodejs_compat"]
 directory = "./build/client"
 
 [observability]
-enabled = true
+enabled = false
 
 # ── Plain-text vars (secrets go in `wrangler secret put` / .dev.vars) ────────
 [vars]
