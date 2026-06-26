@@ -23,9 +23,13 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
   // Onboarding gate: until the merchant has chosen a plan, every screen is
   // redirected to Plans. (The Plans route itself is exempt to avoid a loop.)
   if (!shop.onboarded) {
-    const { pathname } = new URL(request.url);
-    if (!pathname.startsWith("/app/settings")) {
-      throw redirect("/app/settings");
+    const url = new URL(request.url);
+    if (!url.pathname.startsWith("/app/settings")) {
+      // Carry the Shopify context (shop/host/embedded/id_token) through the
+      // redirect. A bare `/app/settings` drops them and App Bridge boots with
+      // "missing required configuration fields: shop" → blank iframe. Reusing
+      // the live id_token also lets Plans authenticate without a token bounce.
+      throw redirect(`/app/settings${url.search}`);
     }
   }
 

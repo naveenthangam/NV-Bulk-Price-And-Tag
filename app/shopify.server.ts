@@ -100,7 +100,14 @@ function unauthenticated(request: Request, url: URL): Response {
     const target = new URL(url.toString());
     target.searchParams.delete("id_token");
     const reload = target.pathname + target.search;
-    return redirect(`/session-token-bounce?shopify-reload=${encodeURIComponent(reload)}`);
+    const bounce = new URLSearchParams({ "shopify-reload": reload });
+    // App Bridge on the bounce page reads shop/host from its own URL; forward
+    // them so it can configure and mint a token instead of erroring out blank.
+    const shop = url.searchParams.get("shop");
+    const host = url.searchParams.get("host");
+    if (shop) bounce.set("shop", shop);
+    if (host) bounce.set("host", host);
+    return redirect(`/session-token-bounce?${bounce.toString()}`);
   }
 
   return new Response("Unauthorized", {
