@@ -31,3 +31,7 @@ embedded = false
 
 [build]
 automatically_update_urls_on_dev = false
+
+[network_access]
+# No storefront code: nothing on the online store loads from outside Shopify.
+allowed_sources = []
