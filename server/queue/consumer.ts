@@ -256,11 +256,35 @@ async function processPriceListItems(
 
   try {
     if (isRollback) {
-      const res = await admin.request<{
-        priceListFixedPricesDelete: { userErrors: Array<{ message: string }> };
-      }>(PRICE_LIST_FIXED_PRICES_DELETE, { priceListId, variantIds });
-      const errs = res.priceListFixedPricesDelete.userErrors;
-      if (errs.length) throw new PermanentItemError(errs.map((e) => e.message).join("; "));
+      // Variants that had their own fixed price on this list get it back; the
+      // rest lose ours, so Shopify calculates their price from the base again.
+      const restore = items.filter((i) => i.price_origin === "FIXED" && i.variant_id && i.new_price);
+      const restoreIds = new Set(restore.map((i) => i.id));
+      const removeIds = items
+        .filter((i) => !restoreIds.has(i.id))
+        .map((i) => i.variant_id)
+        .filter((v): v is string => v !== null);
+      if (restore.length) {
+        const prices = restore.map((i) => ({
+          variantId: i.variant_id,
+          price: { amount: i.new_price, currencyCode },
+          ...(i.new_compare_at_price
+            ? { compareAtPrice: { amount: i.new_compare_at_price, currencyCode } }
+            : {}),
+        }));
+        const res = await admin.request<{
+          priceListFixedPricesAdd: { userErrors: Array<{ message: string }> };
+        }>(PRICE_LIST_FIXED_PRICES_ADD, { priceListId, prices });
+        const errs = res.priceListFixedPricesAdd.userErrors;
+        if (errs.length) throw new PermanentItemError(errs.map((e) => e.message).join("; "));
+      }
+      if (removeIds.length) {
+        const res = await admin.request<{
+          priceListFixedPricesDelete: { userErrors: Array<{ message: string }> };
+        }>(PRICE_LIST_FIXED_PRICES_DELETE, { priceListId, variantIds: removeIds });
+        const errs = res.priceListFixedPricesDelete.userErrors;
+        if (errs.length) throw new PermanentItemError(errs.map((e) => e.message).join("; "));
+      }
     } else {
       const prices = items.map((i) => ({
         variantId: i.variant_id,
@@ -759,7 +783,7 @@ async function ingestBulk(
   const start = msgCursor.byteOffset >= persisted.byteOffset ? msgCursor : persisted;
 
   const { products, cursor, eof } = await ingestChunk(env, r2Key, start);
-  await appendBulkSelectionItems(env, job, products);
+  await appendBulkSelectionItems(env, shop, job, products);
   await mergeBulkState(env.DB, jobId, { cursor });
 
   if (eof) {

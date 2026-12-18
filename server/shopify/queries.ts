@@ -467,6 +467,36 @@ export const GET_CATALOGS = /* GraphQL */ `
   }
 `;
 
+/** Current prices on a price list for specific variants (fixed or calculated). */
+export const GET_PRICE_LIST_PRICES = /* GraphQL */ `
+  query PriceListPrices($id: ID!, $first: Int!, $query: String, $after: String) {
+    priceList(id: $id) {
+      id
+      currency
+      prices(first: $first, query: $query, after: $after) {
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
+        nodes {
+          originType
+          variant {
+            id
+          }
+          price {
+            amount
+            currencyCode
+          }
+          compareAtPrice {
+            amount
+            currencyCode
+          }
+        }
+      }
+    }
+  }
+`;
+
 /** Set fixed per-variant prices on a price list (market/B2B/POS pricing). */
 export const PRICE_LIST_FIXED_PRICES_ADD = /* GraphQL */ `
   mutation PriceListFixedAdd($priceListId: ID!, $prices: [PriceListPriceInput!]!) {

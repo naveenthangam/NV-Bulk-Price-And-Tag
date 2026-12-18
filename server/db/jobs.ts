@@ -24,6 +24,8 @@ export interface NewJobItem {
   status?: JobItemStatus;
   warning?: string | null;
   errorMessage?: string | null;
+  /** Price-list jobs: "FIXED" | "RELATIVE" — what the catalog held before. */
+  priceOrigin?: "FIXED" | "RELATIVE" | null;
 }
 
 export async function createJob(
@@ -69,13 +71,14 @@ export async function insertJobItems(
 ): Promise<void> {
   if (items.length === 0) return;
   const now = Date.now();
-  const ROWS_PER_STMT = 6;
+  // 17 bound values per row; D1 allows 100 per statement.
+  const ROWS_PER_STMT = 5;
   const statements: D1PreparedStatement[] = [];
 
   for (let i = 0; i < items.length; i += ROWS_PER_STMT) {
     const chunk = items.slice(i, i + ROWS_PER_STMT);
     const placeholders = chunk
-      .map(() => "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .map(() => "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
       .join(", ");
     const binds: unknown[] = [];
     for (const it of chunk) {
@@ -94,6 +97,7 @@ export async function insertJobItems(
         it.newTags ? JSON.stringify(it.newTags) : null,
         it.status ?? "pending",
         it.warning ?? null,
+        it.priceOrigin ?? null,
         now,
         now,
       );
@@ -104,7 +108,7 @@ export async function insertJobItems(
           `INSERT INTO job_items
             (job_id, product_id, product_title, variant_id, variant_title, sku,
              old_price, new_price, old_compare_at_price, new_compare_at_price,
-             old_tags_json, new_tags_json, status, warning, created_at, updated_at)
+             old_tags_json, new_tags_json, status, warning, price_origin, created_at, updated_at)
            VALUES ${placeholders}`,
         )
         .bind(...binds),

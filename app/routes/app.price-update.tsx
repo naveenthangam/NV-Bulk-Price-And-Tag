@@ -257,11 +257,24 @@ export async function action({ request, context }: ActionFunctionArgs) {
     let priceTarget: PriceTarget | undefined;
     if (priceTargetId && priceTargetId !== "base") {
       assertFeature(shop, "markets", "Market, B2B & POS pricing");
+      const currencyCode = String(form.get("priceTargetCurrency") ?? "");
+      const basis = form.get("priceBasis") === "base" ? "base" : "catalog";
+      if (basis === "base" && (method === "sale" || method === "rules")) {
+        // Base prices are in the store currency; writing them to a list in
+        // another currency would put wrong prices live.
+        const info = await admin.request<{ shop: { currencyCode: string } }>(GET_SHOP_INFO);
+        if (info.shop.currencyCode !== currencyCode) {
+          throw new ValidationError(
+            `This catalog is priced in ${currencyCode}, but your base prices are in ${info.shop.currencyCode}. Start from the catalog's current prices instead.`,
+          );
+        }
+      }
       priceTarget = {
         kind: "pricelist",
         priceListId: priceTargetId,
-        currencyCode: String(form.get("priceTargetCurrency") ?? ""),
+        currencyCode,
         label: String(form.get("priceTargetLabel") ?? ""),
+        basis,
       };
     }
 
@@ -324,6 +337,12 @@ export default function PriceWizard() {
   // Price target (base prices, or a market/B2B/POS price list — Unlimited plan).
   const [priceTargetId, setPriceTargetId] = useState("base");
   const selectedTarget = priceTargets.find((t) => t.id === priceTargetId) ?? priceTargets[0];
+  // Catalog targets: start from the catalog's own price, or from the base price
+  // (only when both use the same currency).
+  const [priceBasisChoice, setPriceBasisChoice] = useState<"catalog" | "base">("catalog");
+  const catalogSelected = priceTargetId !== "base";
+  const baseBasisAllowed = !catalogSelected || selectedTarget?.currency === currency;
+  const priceBasis = baseBasisAllowed ? priceBasisChoice : "catalog";
   const submitting =
     navigation.state === "submitting" && navigation.formData?.get("intent") === "submit";
 
@@ -680,6 +699,7 @@ export default function PriceWizard() {
         <input type="hidden" name="priceTargetId" value={priceTargetId} />
         <input type="hidden" name="priceTargetCurrency" value={selectedTarget?.currency ?? ""} />
         <input type="hidden" name="priceTargetLabel" value={selectedTarget?.label ?? ""} />
+        <input type="hidden" name="priceBasis" value={priceBasis} />
 
         <Layout>
           <Layout.Section>
@@ -719,6 +739,37 @@ export default function PriceWizard() {
                       onChange={setPriceTargetId}
                       helpText="Base prices for all customers, or a specific market / B2B / POS price list."
                     />
+                  )}
+
+                  {catalogSelected && (method === "sale" || method === "rules") && (
+                    baseBasisAllowed ? (
+                      <Select
+                        label="Start from"
+                        options={[
+                          { label: `This catalog's current prices (${selectedTarget?.currency})`, value: "catalog" },
+                          { label: `Base prices (${currency})`, value: "base" },
+                        ]}
+                        value={priceBasis}
+                        onChange={(v) => setPriceBasisChoice(v as "catalog" | "base")}
+                        helpText="The price the change is calculated from. Use base prices to set this catalog relative to your normal prices."
+                      />
+                    ) : (
+                      <Banner tone="info">
+                        <p>
+                          The change is calculated from this catalog&apos;s current prices in{" "}
+                          {selectedTarget?.currency}. Base prices can&apos;t be used here because they are in{" "}
+                          {currency}.
+                        </p>
+                      </Banner>
+                    )
+                  )}
+
+                  {catalogSelected && (method === "individual" || method === "csv") && (
+                    <Banner tone="info">
+                      <p>
+                        The prices you enter are saved to this catalog in {selectedTarget?.currency}.
+                      </p>
+                    </Banner>
                   )}
 
                   {method === "sale" && (

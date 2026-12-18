@@ -89,6 +89,8 @@ export interface JobItemRecord {
   status: JobItemStatus;
   warning: string | null;
   error_message: string | null;
+  /** Price-list jobs: how the catalog priced this variant before the change. */
+  price_origin?: "FIXED" | "RELATIVE" | null;
   created_at: number;
   updated_at: number;
 }
@@ -235,6 +237,13 @@ export interface PriceTarget {
   currencyCode?: string;
   /** Human label for the jobs UI (e.g. "Canada (CAD)"). */
   label?: string;
+  /**
+   * Which price the rule starts from. "catalog" = the price list's own current
+   * price (in its currency). "base" = the store's base price (only allowed when
+   * the list uses the store currency). Missing on jobs created before this
+   * option existed, which behaved like "base".
+   */
+  basis?: "catalog" | "base";
 }
 
 /** Optional §5 "advanced settings" attached to a price-change job. */

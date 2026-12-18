@@ -44,6 +44,12 @@ import { buildPriceChange, toCents } from "./pricing";
 import { parseImportCsv, buildItemsFromCsv, CsvError } from "./csv";
 import { fetchTargetProducts, statusAllowed, type TargetProduct } from "./product-selection";
 import { currentMonth } from "../utils/time";
+import {
+  fetchCatalogPrices,
+  isPriceListTarget,
+  stampCatalogSnapshot,
+  withCatalogPrices,
+} from "./price-list";
 
 export class JobError extends Error {}
 
@@ -228,6 +234,41 @@ export function buildIndividualItems(edits: IndividualEdit[]): NewJobItem[] {
   return items;
 }
 
+// ── Catalog (market / B2B / POS price list) targets ──────────────────────────
+
+/**
+ * Build rule-based price items for the job's target. For a catalog target the
+ * catalog's current prices are read first: they become the "old" price (and the
+ * rollback snapshot), and — when the job starts from the catalog price — the
+ * value the rule is applied to, in the catalog's currency.
+ */
+async function buildPriceItemsForTarget(
+  admin: AdminClient,
+  rule: PriceRule,
+  products: TargetProduct[],
+  target?: PriceTarget,
+): Promise<NewJobItem[]> {
+  if (!isPriceListTarget(target)) return buildPriceItems(rule, products);
+  const variantIds = products.flatMap((p) => p.variants.map((v) => v.id));
+  const catalog = await fetchCatalogPrices(admin, target.priceListId, variantIds);
+  const source = target.basis === "catalog" ? withCatalogPrices(products, catalog) : products;
+  const items = buildPriceItems(rule, source);
+  stampCatalogSnapshot(items, catalog);
+  return items;
+}
+
+/** Explicit-price items (individual / CSV): record the catalog snapshot only. */
+async function stampItemsForTarget(
+  admin: AdminClient,
+  items: NewJobItem[],
+  target?: PriceTarget,
+): Promise<void> {
+  if (!isPriceListTarget(target)) return;
+  const variantIds = items.filter((i) => i.variantId).map((i) => i.variantId as string);
+  if (variantIds.length === 0) return;
+  stampCatalogSnapshot(items, await fetchCatalogPrices(admin, target.priceListId, variantIds));
+}
+
 // ── Preview creation (synchronous — merchant confirms before anything runs) ──
 
 export interface PreviewResult {
@@ -301,7 +342,12 @@ export async function createPricePreviewJob(
     throw new JobError("No variants matched your selection. Adjust the filter and try again.");
   }
 
-  const items = buildPriceItems(input.rule, selection.products);
+  const items = await buildPriceItemsForTarget(admin, input.rule, selection.products, meta.priceTarget);
+  if (items.length === 0) {
+    throw new JobError(
+      "None of the selected products has a price in this catalog. Check that they are included in it.",
+    );
+  }
   if (meta.advanced) items.push(...buildAdvancedTagItems(meta.advanced, selection.products));
   const actionable = items.filter((i) => i.status !== "skipped").length;
 
@@ -482,6 +528,7 @@ async function createIndividualPreviewJob(
   const items = buildIndividualItems(input.edits ?? []);
   if (items.length === 0)
     throw new JobError("No price changes to apply — edit at least one price.");
+  await stampItemsForTarget(adminClientForShop(shop, env), items, meta.priceTarget);
 
   if (meta.advanced && hasTagOps(meta.advanced)) {
     const admin = adminClientForShop(shop, env);
@@ -509,6 +556,7 @@ async function createCsvPreviewJob(
   meta: PriceJobMeta,
 ): Promise<number> {
   const items = await buildCsvItems(env, shop, input.csvText ?? "", meta.advanced);
+  await stampItemsForTarget(adminClientForShop(shop, env), items, meta.priceTarget);
   const actionable = items.filter((i) => i.status !== "skipped").length;
   if (actionable === 0)
     throw new JobError("No valid rows to import — check the file's variant IDs/SKUs and prices.");
@@ -584,6 +632,7 @@ async function scheduleChange(
     const productIds = items.filter((i) => i.variantId).map((i) => i.productId);
     items.push(...buildAdvancedTagItems(meta.advanced, await fetchProductTags(admin, productIds)));
   }
+  await stampItemsForTarget(adminClientForShop(shop, env), items, meta.priceTarget);
   const actionable = items.filter((i) => i.status !== "skipped").length;
   if (actionable === 0) throw new JobError("Nothing to schedule — add at least one price change.");
 
@@ -646,6 +695,7 @@ export async function kickoffScheduledBulkSelection(
 /** Build + insert items for one ingest chunk (status-filtered client-side). */
 export async function appendBulkSelectionItems(
   env: Env,
+  shop: ShopRecord,
   job: JobRecord,
   products: TargetProduct[],
 ): Promise<void> {
@@ -656,7 +706,12 @@ export async function appendBulkSelectionItems(
 
   const items =
     payload.kind === "price"
-      ? buildPriceItems(payload.rule!, allowed)
+      ? await buildPriceItemsForTarget(
+          adminClientForShop(shop, env),
+          payload.rule!,
+          allowed,
+          payload.priceTarget,
+        )
       : buildTagItems(payload.operation, allowed);
   if (payload.kind === "price" && payload.advanced) {
     items.push(...buildAdvancedTagItems(payload.advanced, allowed));
@@ -838,6 +893,8 @@ export async function createRollbackJob(
     newCompareAtPrice: it.old_compare_at_price,
     oldTags: it.new_tags_json ? (JSON.parse(it.new_tags_json) as string[]) : null,
     newTags: it.old_tags_json ? (JSON.parse(it.old_tags_json) as string[]) : null,
+    // Price-list jobs: tells the rollback whether to restore a fixed price.
+    priceOrigin: it.price_origin ?? null,
     status: "pending",
   }));
 
@@ -948,7 +1005,7 @@ export async function buildScheduledJobItems(
   if (payload.kind === "price") {
     if (!payload.filter || !payload.rule) throw new JobError("Scheduled price job is missing its rule or selection.");
     const selection = await fetchTargetProducts(admin, payload.filter, MAX_JOB_VARIANTS);
-    items = buildPriceItems(payload.rule, selection.products);
+    items = await buildPriceItemsForTarget(admin, payload.rule, selection.products, payload.priceTarget);
     if (payload.advanced) items.push(...buildAdvancedTagItems(payload.advanced, selection.products));
   } else if (payload.kind === "tag") {
     if (!payload.filter) throw new JobError("Scheduled tag job is missing its selection.");
