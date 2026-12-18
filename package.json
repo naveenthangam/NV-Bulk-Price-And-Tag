@@ -18,25 +18,22 @@
     "cf-typegen": "wrangler types"
   },
   "dependencies": {
-    "@shopify/polaris": "^13.9.5",
-    "@shopify/shopify_function": "~2.0.0",
-    "isbot": "^5.1.17",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-router": "^7.5.0"
+    "isbot": "^5.2.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^7.18.8"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.2.0",
-    "@cloudflare/workers-types": "^4.20250410.0",
-    "@react-router/dev": "^7.5.0",
-    "@types/react": "^18.3.12",
-    "@types/react-dom": "^18.3.1",
-    "typescript": "^5.8.2",
-    "vite": "^6.2.0",
-    "vite-tsconfig-paths": "^5.1.4",
-    "wrangler": "^4.10.0"
+    "@cloudflare/vite-plugin": "^1.72.3",
+    "@cloudflare/workers-types": "^5.20261216.1",
+    "@react-router/dev": "^7.18.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.4",
+    "wrangler": "^4.176.0"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=20.19.0"
   }
 }

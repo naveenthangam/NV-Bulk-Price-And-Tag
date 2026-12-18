@@ -14,7 +14,7 @@ import {
   Tag,
   Text,
   TextField,
-} from "@shopify/polaris";
+} from "~/components/ui";
 import type { ProductFilter, ProductStatusFilter } from "@server/types";
 
 export interface CollectionOption {

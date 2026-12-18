@@ -22,8 +22,9 @@ import {
   InlineStack,
   Layout,
   Page,
+  Stepper,
   Text,
-} from "@shopify/polaris";
+} from "~/components/ui";
 import { authenticate } from "~/shopify.server";
 import { createJob, getJobForShop, getJobItems } from "@server/db/jobs";
 import { getScheduleForJob } from "@server/db/schedules";
@@ -348,6 +349,7 @@ export default function JobDetailPage() {
       titleMetadata={<JobStatusBadge status={job.status} />}
       backAction={{ url: "/app/jobs" }}
     >
+      {!data.isExport && <Stepper active={3} />}
       <Layout>
         <Layout.Section>
           <BlockStack gap="400">

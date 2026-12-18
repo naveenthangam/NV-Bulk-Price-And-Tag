@@ -9,12 +9,18 @@ import {
   useRouteError,
 } from "react-router";
 import type { LoaderFunctionArgs } from "react-router";
-import polarisStyles from "@shopify/polaris/build/esm/styles.css?url";
+import uiStyles from "./styles/ui.css?url";
 import appStyles from "./styles/app.css?url";
 
 export function links() {
   return [
-    { rel: "stylesheet", href: polarisStyles },
+    { rel: "preconnect", href: "https://fonts.googleapis.com" },
+    { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" as const },
+    {
+      rel: "stylesheet",
+      href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap",
+    },
+    { rel: "stylesheet", href: uiStyles },
     { rel: "stylesheet", href: appStyles },
   ];
 }

@@ -4,7 +4,7 @@
  * Starter+. Values are emitted as plain form fields.
  */
 
-import { BlockStack, Banner, Checkbox, RadioButton, TextField } from "@shopify/polaris";
+import { BlockStack, Banner, Checkbox, RadioButton, TextField } from "~/components/ui";
 
 interface Props {
   canSchedule: boolean;

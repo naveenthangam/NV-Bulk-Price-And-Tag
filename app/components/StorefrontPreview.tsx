@@ -5,7 +5,7 @@
  * it updates instantly as the rule changes.
  */
 
-import { BlockStack, Card, Text } from "@shopify/polaris";
+import { BlockStack, Card, Text } from "~/components/ui";
 
 export interface PreviewSample {
   title: string;

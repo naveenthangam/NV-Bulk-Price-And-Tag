@@ -6,7 +6,18 @@
 import { useEffect, useState } from "react";
 import { Form, redirect, useActionData, useLoaderData, useNavigation } from "react-router";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
-import { Banner, BlockStack, Button, Card, Layout, Page, Select, Text, TextField } from "@shopify/polaris";
+import {
+  Banner,
+  BlockStack,
+  Button,
+  Card,
+  Layout,
+  Page,
+  Select,
+  Stepper,
+  Text,
+  TextField,
+} from "~/components/ui";
 import { authenticate } from "~/shopify.server";
 import { GET_COLLECTIONS, GET_PRODUCT_FACETS } from "@server/shopify/queries";
 import { createTagPreviewJob, scheduleJobForLater, JobError } from "@server/core/job-service";
@@ -123,7 +134,13 @@ export default function TagUpdatePage() {
   const [runAt, setRunAt] = useState("");
 
   return (
-    <Page title="Bulk tag update" backAction={{ url: "/app" }}>
+    <Page
+      title="Bulk tag update"
+      subtitle="Add, remove, replace or clear tags across many products at once."
+      backAction={{ url: "/app" }}
+      narrow
+    >
+      <Stepper active={1} />
       <Form method="post">
         <input type="hidden" name="title" value={title} />
         <input type="hidden" name="filter" value={JSON.stringify(filter)} />

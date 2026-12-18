@@ -20,13 +20,15 @@ import {
   Button,
   ButtonGroup,
   Card,
+  IconTile,
   InlineStack,
   Layout,
   Page,
   Pagination,
   Spinner,
+  Stepper,
   Text,
-} from "@shopify/polaris";
+} from "~/components/ui";
 import { authenticate } from "~/shopify.server";
 import { getJobForShop, getJobItems } from "@server/db/jobs";
 import { confirmJob, cancelJob, JobError } from "@server/core/job-service";
@@ -157,6 +159,7 @@ export default function PreviewPage() {
   if (data.building) {
     return (
       <Page title="Preparing preview…" backAction={{ url: "/app" }}>
+        <Stepper active={2} />
         <Layout>
           <Layout.Section>
             <Card>
@@ -191,8 +194,10 @@ export default function PreviewPage() {
   return (
     <Page
       title={`Preview: ${JOB_TYPE_LABELS[job.type] ?? job.type} #${job.id}`}
+      subtitle="Review the changes below. Nothing is applied until you confirm."
       backAction={{ url: "/app" }}
     >
+      <Stepper active={2} />
       <Layout>
         <Layout.Section>
           <BlockStack gap="400">
@@ -202,18 +207,37 @@ export default function PreviewPage() {
               </Banner>
             )}
 
-            <Banner tone="info">
-              <p>
-                <b>{counts.pending}</b> {isTagJob ? "products" : "variants"} will be updated.
-                {counts.skipped > 0 && (
-                  <>
-                    {" "}
-                    <b>{counts.skipped}</b> invalid rows were skipped (shown with ⊘).
-                  </>
-                )}
-                {truncated && <> The selection hit the per-job cap — narrow the filter to cover the rest.</>}
-              </p>
-            </Banner>
+            <div className="bpts-stats">
+              <div className="bpts-stat">
+                <IconTile name="check" />
+                <div className="bpts-stat__body">
+                  <span className="bpts-stat__value">{counts.pending.toLocaleString()}</span>
+                  <span className="bpts-stat__label">
+                    {isTagJob ? "products" : "variants"} will be updated
+                  </span>
+                </div>
+              </div>
+              <div className="bpts-stat">
+                <IconTile name="x" tone="info" />
+                <div className="bpts-stat__body">
+                  <span className="bpts-stat__value">{counts.skipped.toLocaleString()}</span>
+                  <span className="bpts-stat__label">invalid rows skipped</span>
+                </div>
+              </div>
+              <div className="bpts-stat">
+                <IconTile name="alert" tone="warning" />
+                <div className="bpts-stat__body">
+                  <span className="bpts-stat__value">{counts.warnings.toLocaleString()}</span>
+                  <span className="bpts-stat__label">warnings</span>
+                </div>
+              </div>
+            </div>
+
+            {truncated && (
+              <Banner tone="warning">
+                <p>The selection hit the per-job cap — narrow the filter to cover the rest.</p>
+              </Banner>
+            )}
 
             {counts.warnings > 0 && (
               <Banner tone="warning" title={`${counts.warnings} warnings`}>
@@ -249,6 +273,7 @@ export default function PreviewPage() {
                 <input type="hidden" name="intent" value="confirm" />
                 <Button
                   variant="primary"
+                  size="large"
                   submit
                   loading={submitting}
                   disabled={counts.pending === 0}
@@ -258,7 +283,7 @@ export default function PreviewPage() {
               </Form>
               <Form method="post">
                 <input type="hidden" name="intent" value="cancel" />
-                <Button submit tone="critical" disabled={submitting}>
+                <Button submit size="large" tone="critical" disabled={submitting}>
                   Cancel
                 </Button>
               </Form>

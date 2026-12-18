@@ -13,6 +13,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Form, redirect, useActionData, useFetcher, useLoaderData, useNavigation, useSearchParams } from "react-router";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import {
+  Stepper,
   Banner,
   BlockStack,
   Button,
@@ -25,7 +26,7 @@ import {
   Select,
   Text,
   TextField,
-} from "@shopify/polaris";
+} from "~/components/ui";
 import { authenticate } from "~/shopify.server";
 import { GET_CATALOGS, GET_COLLECTIONS, GET_PRODUCT_FACETS, GET_SAMPLE_PRODUCTS, GET_SHOP_INFO, GET_VARIANTS_BY_IDS } from "@server/shopify/queries";
 import { createPriceChangeJob, JobError } from "@server/core/job-service";
@@ -592,8 +593,58 @@ export default function PriceWizard() {
     compareAtMode === "set_exact" || compareIsPercentAdjust || compareIsFixedAdjust;
   const showSelector = method === "sale" || method === "rules";
 
+  // ── plain-language summary of the change so far ─────────────────────────
+  const amount = (v: string) => `${currency ? `${currency} ` : ""}${v || "0"}`;
+  const summaryWhat =
+    method === "sale"
+      ? `Sale: ${saleType === "percent" ? `${saleValue || "0"}%` : amount(saleValue)} off${
+          saleShowCompare ? ", old price shown struck through" : ""
+        }`
+      : method === "rules"
+        ? ({
+            percent_decrease: `Decrease prices by ${value || "0"}%`,
+            percent_increase: `Increase prices by ${value || "0"}%`,
+            fixed_decrease: `Decrease prices by ${amount(value)}`,
+            fixed_increase: `Increase prices by ${amount(value)}`,
+            set_exact: `Set every price to ${amount(value)}`,
+            keep: "Keep prices, change compare-at only",
+          }[mode] ?? "Bulk price rule")
+        : method === "individual"
+          ? rows.length === 0
+            ? "Individual prices: no products picked yet"
+            : `Individual prices: ${editedCount} of ${rows.length} variants edited`
+          : csvName
+            ? `CSV upload: ${csvName}`
+            : "CSV upload: waiting for a file";
+  const statusText = filter.statuses.length === 3 ? "" : `${filter.statuses.join(" and ")} `;
+  const titleFilter = filter.search?.trim();
+  const summaryWhichBase = !showSelector
+    ? "The variants listed in this change"
+    : filter.mode === "manual"
+      ? `${filter.productIds?.length ?? 0} products picked by hand`
+      : filter.mode === "all"
+        ? `All ${statusText}products`
+        : `${statusText}products ${
+            { collection: "in one collection", vendor: "from one vendor", product_type: "of one type", tag: "with one tag" }[
+              filter.mode
+            ]
+          }`.replace(/^./, (c) => c.toUpperCase());
+  const summaryWhich =
+    showSelector && titleFilter && filter.mode !== "manual"
+      ? `${summaryWhichBase}, title containing "${titleFilter}"`
+      : summaryWhichBase;
+  const when = (v: string) => (v ? v.replace("T", " at ") : "a time you still need to pick");
+  const summaryWhen =
+    (runMode === "schedule" ? `On ${when(runAt)}` : "Right after you confirm") +
+    (revertEnabled ? `, reverting on ${when(revertAt)}` : "");
+
   return (
-    <Page title="Create a price change" backAction={{ url: "/app" }}>
+    <Page
+      title="Create a price change"
+      subtitle="Nothing changes in your store until you confirm the preview."
+      backAction={{ url: "/app" }}
+    >
+      <Stepper active={1} />
       <Form method="post">
         <input type="hidden" name="intent" value="submit" />
         <input type="hidden" name="title" value={title} />
@@ -914,7 +965,32 @@ export default function PriceWizard() {
           </Layout.Section>
 
           <Layout.Section variant="oneThird">
-            <StorefrontPreview currency={currency} samples={samples} />
+            <div className="bpts-aside">
+              <Card tone="dark">
+                <div className="bpts-summary">
+                  <h2>Your change so far</h2>
+                  <dl>
+                    <div>
+                      <dt>What</dt>
+                      <dd>{summaryWhat}</dd>
+                    </div>
+                    <div>
+                      <dt>Which products</dt>
+                      <dd>{summaryWhich}</dd>
+                    </div>
+                    <div>
+                      <dt>When</dt>
+                      <dd>{summaryWhen}</dd>
+                    </div>
+                  </dl>
+                  <p>
+                    Next you will see every old and new price. You confirm there before anything
+                    changes.
+                  </p>
+                </div>
+              </Card>
+              <StorefrontPreview currency={currency} samples={samples} />
+            </div>
           </Layout.Section>
         </Layout>
       </Form>

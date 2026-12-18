@@ -1,7 +1,6 @@
 import { reactRouter } from "@react-router/dev/vite";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { defineConfig } from "vite";
-import tsconfigPaths from "vite-tsconfig-paths";
 
 export default defineConfig({
   plugins: [
@@ -10,8 +9,9 @@ export default defineConfig({
     // are emulated via Miniflare from wrangler.toml).
     cloudflare({ viteEnvironment: { name: "ssr" } }),
     reactRouter(),
-    tsconfigPaths(),
   ],
+  // Resolves the `~/*` and `@server/*` aliases from tsconfig.json.
+  resolve: { tsconfigPaths: true },
   server: {
     // Shopify embeds the app in an iframe served over HTTPS; when developing,
     // run a tunnel (cloudflared/ngrok) pointing at this port and set

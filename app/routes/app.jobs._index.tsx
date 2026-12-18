@@ -19,7 +19,7 @@ import {
   Pagination,
   Select,
   Text,
-} from "@shopify/polaris";
+} from "~/components/ui";
 import { authenticate } from "~/shopify.server";
 import { listJobs } from "@server/db/jobs";
 import { jobMethodLabel } from "@server/core/job-labels";
@@ -141,6 +141,7 @@ export default function JobsPage() {
   return (
     <Page
       title="Jobs"
+      subtitle="Every price change, tag update, rollback and export you have run or scheduled."
       backAction={{ url: "/app" }}
       primaryAction={{ content: "Create price change", url: "/app/price-update" }}
       secondaryActions={[{ content: "Create tag update", url: "/app/tag-update" }]}

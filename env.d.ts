@@ -20,20 +20,6 @@ declare global {
     BILLING_TEST?: string;
   }
 
-  // App Bridge web components used in JSX.
-  namespace JSX {
-    interface IntrinsicElements {
-      "ui-nav-menu": React.DetailedHTMLProps<
-        React.HTMLAttributes<HTMLElement>,
-        HTMLElement
-      >;
-      "ui-title-bar": React.DetailedHTMLProps<
-        React.HTMLAttributes<HTMLElement>,
-        HTMLElement
-      > & { title?: string };
-    }
-  }
-
   /** A product returned by the App Bridge resource picker. */
   interface PickedProduct {
     id: string;
@@ -65,6 +51,18 @@ declare global {
         ) => Promise<{ result: "granted-all" | "declined"; detail?: unknown }>;
       };
     };
+  }
+}
+
+// App Bridge web components used in JSX (React 19 reads these from React.JSX).
+declare module "react" {
+  namespace JSX {
+    interface IntrinsicElements {
+      "ui-nav-menu": React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement>;
+      "ui-title-bar": React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
+        title?: string;
+      };
+    }
   }
 }
 

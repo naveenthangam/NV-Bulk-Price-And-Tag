@@ -1,5 +1,5 @@
 import type React from "react";
-import { Badge } from "@shopify/polaris";
+import { Badge } from "~/components/ui";
 import type { CampaignStatus, JobStatus } from "@server/types";
 
 const JOB_TONES: Record<JobStatus, { tone: React.ComponentProps<typeof Badge>["tone"]; label: string }> = {

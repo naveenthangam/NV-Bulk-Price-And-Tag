@@ -4,7 +4,7 @@
  */
 
 import { useState } from "react";
-import { Banner, BlockStack, Button, Checkbox, Collapsible, InlineStack, Text, TextField } from "@shopify/polaris";
+import { Banner, BlockStack, Button, Checkbox, Collapsible, InlineStack, Text, TextField } from "~/components/ui";
 
 export interface AdvancedState {
   addTagsEnabled: boolean;

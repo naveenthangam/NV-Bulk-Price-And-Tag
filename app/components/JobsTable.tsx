@@ -6,7 +6,7 @@
  */
 
 import { Form, Link } from "react-router";
-import { Button } from "@shopify/polaris";
+import { Button } from "~/components/ui";
 import type { JobStatus } from "@server/types";
 import { JobStatusBadge, JOB_TYPE_LABELS } from "./helpers";
 

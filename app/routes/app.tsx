@@ -1,10 +1,8 @@
 /**
- * Authenticated embedded-app layout: Polaris provider + App Bridge nav menu.
+ * Authenticated embedded-app layout: App Bridge nav menu + support widget.
  */
 
-import type React from "react";
 import {
-  Link,
   Outlet,
   redirect,
   useLoaderData,
@@ -12,8 +10,6 @@ import {
   isRouteErrorResponse,
 } from "react-router";
 import type { LoaderFunctionArgs } from "react-router";
-import { AppProvider } from "@shopify/polaris";
-import enTranslations from "@shopify/polaris/locales/en.json";
 import { authenticate } from "~/shopify.server";
 import { SupportWidget } from "~/components/SupportWidget";
 
@@ -41,37 +37,11 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
   };
 }
 
-// Polaris link → React Router link so navigation stays client-side.
-function AppLink({
-  url,
-  children,
-  external,
-  ...rest
-}: {
-  url: string;
-  children?: React.ReactNode;
-  external?: boolean;
-  [key: string]: unknown;
-}) {
-  if (external || /^https?:\/\//.test(url)) {
-    return (
-      <a href={url} target="_blank" rel="noopener noreferrer" {...rest}>
-        {children}
-      </a>
-    );
-  }
-  return (
-    <Link to={url} {...rest}>
-      {children}
-    </Link>
-  );
-}
-
 export default function AppLayout() {
   useLoaderData<typeof loader>();
 
   return (
-    <AppProvider i18n={enTranslations} linkComponent={AppLink as never}>
+    <>
       {/* App Bridge renders these links in the Shopify admin sidebar. */}
       <ui-nav-menu>
         <a href="/app" rel="home">
@@ -82,7 +52,7 @@ export default function AppLayout() {
       </ui-nav-menu>
       <Outlet />
       <SupportWidget />
-    </AppProvider>
+    </>
   );
 }
 

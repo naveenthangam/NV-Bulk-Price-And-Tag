@@ -5,7 +5,7 @@
  * preview).
  */
 
-import { Badge, BlockStack, Button, Card, EmptyState, InlineStack, Text, TextField, Thumbnail } from "@shopify/polaris";
+import { Badge, BlockStack, Button, Card, EmptyState, InlineStack, Text, TextField, Thumbnail } from "~/components/ui";
 
 export interface EditorRow {
   id: string;

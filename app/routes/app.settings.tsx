@@ -18,7 +18,7 @@ import {
   Page,
   ProgressBar,
   Text,
-} from "@shopify/polaris";
+} from "~/components/ui";
 import { authenticate } from "~/shopify.server";
 import {
   PLANS,
@@ -160,7 +160,11 @@ export default function SettingsPage() {
   };
 
   return (
-    <Page title="Plans" backAction={onboarding ? undefined : { url: "/app" }}>
+    <Page
+      title="Plans"
+      subtitle="Start free and upgrade anytime. Paid plans include a 14-day free trial."
+      backAction={onboarding ? undefined : { url: "/app" }}
+    >
       <Layout>
         <Layout.Section>
           <BlockStack gap="400">
