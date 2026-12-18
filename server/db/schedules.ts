@@ -39,13 +39,26 @@ export async function createSchedule(
  * claimed rows. The UPDATE-then-SELECT pattern prevents double-processing if
  * two cron invocations ever overlap (D1 serializes writes).
  */
-export async function claimDueSchedules(db: D1Database, limit = 20): Promise<ScheduleRecord[]> {
+/**
+ * Claim schedules that are due. Job runs and reverts are also claimed up to
+ * `lookaheadMs` before their time: the cron only fires once a minute, so the
+ * caller hands those to the queue with a delay and they start on time instead
+ * of up to a minute late.
+ */
+export async function claimDueSchedules(
+  db: D1Database,
+  limit = 20,
+  lookaheadMs = 0,
+): Promise<ScheduleRecord[]> {
   const now = Date.now();
   const due = await db
     .prepare(
-      "SELECT id FROM schedules WHERE status = 'pending' AND run_at <= ? ORDER BY run_at LIMIT ?",
+      `SELECT id FROM schedules
+        WHERE status = 'pending'
+          AND (run_at <= ? OR (type IN ('job_run', 'job_revert') AND run_at <= ?))
+        ORDER BY run_at LIMIT ?`,
     )
-    .bind(now, limit)
+    .bind(now, now + lookaheadMs, limit)
     .all<{ id: number }>();
   if (due.results.length === 0) return [];
 

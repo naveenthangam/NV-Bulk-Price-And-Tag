@@ -55,6 +55,7 @@ import {
   buildScheduledJobItems,
   finalizeBulkSelection,
   JobError,
+  runRollbackNow,
 } from "../core/job-service";
 import { onCampaignJobFinished } from "../core/campaign-service";
 import { ensureFreshToken } from "../shopify/oauth";
@@ -107,6 +108,8 @@ async function handleMessage(message: QueueMessage, env: Env): Promise<void> {
       return processJobItems(env, message.shopId, message.jobId, message.itemIds);
     case "build_job_items":
       return buildItemsForScheduledJob(env, message.shopId, message.jobId);
+    case "run_revert":
+      return runScheduledRevert(env, message.shopId, message.jobId);
     case "export_products":
       return exportProducts(env, message.shopId, message.jobId);
     case "export_job_report":
@@ -433,11 +436,31 @@ async function maybeUnblockDiscounts(
   }
 }
 
+// ── run_revert (auto-revert at its scheduled time) ───────────────────────────
+
+async function runScheduledRevert(env: Env, shopId: number, jobId: number): Promise<void> {
+  const { shop, job } = await loadShopAndJob(env, shopId, jobId);
+  if (!job) return;
+  // The change is still being applied → retry shortly rather than skip the revert.
+  if (["queued", "running", "building"].includes(job.status)) {
+    throw new Error(`Job ${jobId} is still running; the revert will retry`);
+  }
+  // Only revert a change that actually applied (and isn't already undone).
+  if (!["completed", "completed_with_errors"].includes(job.status)) return;
+  await runRollbackNow(env, shop, job.id);
+}
+
 // ── build_job_items (scheduled jobs) ─────────────────────────────────────────
 
 async function buildItemsForScheduledJob(env: Env, shopId: number, jobId: number): Promise<void> {
   const { shop, job } = await loadShopAndJob(env, shopId, jobId);
-  if (!job || job.status !== "queued") return;
+  if (!job) return;
+  if (job.status === "scheduled") {
+    // Delivered at the job's run time by the cron's look-ahead.
+    await updateJobStatus(env.DB, jobId, "queued");
+    job.status = "queued";
+  }
+  if (job.status !== "queued") return;
   // Items were not built yet for scheduled jobs (status flow:
   // scheduled → queued[build] → queued → running).
   try {
@@ -523,12 +546,12 @@ async function exportJobReport(
 
   const items = await getAllJobItems(env.DB, targetJobId);
   const rows: Array<Array<string | number | null>> = [
-    ["item_id", "product_title", "variant_title", "sku", "old_price", "new_price",
+    ["item_id", "product_id", "variant_id", "product_title", "variant_title", "sku", "old_price", "new_price",
      "old_compare_at", "new_compare_at", "old_tags", "new_tags", "status", "warning", "error"],
   ];
   for (const it of items) {
     rows.push([
-      it.id, it.product_title, it.variant_title, it.sku, it.old_price, it.new_price,
+      it.id, it.product_id, it.variant_id, it.product_title, it.variant_title, it.sku, it.old_price, it.new_price,
       it.old_compare_at_price, it.new_compare_at_price,
       it.old_tags_json ? (JSON.parse(it.old_tags_json) as string[]).join(", ") : null,
       it.new_tags_json ? (JSON.parse(it.new_tags_json) as string[]).join(", ") : null,

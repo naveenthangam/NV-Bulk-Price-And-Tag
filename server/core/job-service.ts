@@ -988,28 +988,32 @@ export async function buildScheduledJobItems(
     return actionable;
   }
 
-  // Filter-based selections can match an unbounded catalog → enumerate via a
-  // bulk operation instead of the page-limited synchronous fetch.
-  if (
-    (payload.kind === "price" || payload.kind === "tag") &&
-    payload.filter &&
-    !isBoundedManualSelection(payload.filter)
-  ) {
-    await kickoffScheduledBulkSelection(env, shop, job);
-    return 0;
-  }
-
   const admin = adminClientForShop(shop, env);
+
+  // Same approach as the preview: fetch small and medium selections directly so
+  // the job starts within seconds. Only a filter that matches more than the
+  // sync cap goes through a Shopify bulk operation (which takes a minute or so).
+  let selection: Awaited<ReturnType<typeof fetchTargetProducts>> | undefined;
+  if ((payload.kind === "price" || payload.kind === "tag") && payload.filter) {
+    const manual = isBoundedManualSelection(payload.filter);
+    selection = await fetchTargetProducts(
+      admin,
+      payload.filter,
+      manual ? MAX_JOB_VARIANTS : SYNC_PREVIEW_CAP,
+    );
+    if (!manual && selection.truncated) {
+      await kickoffScheduledBulkSelection(env, shop, job);
+      return 0;
+    }
+  }
 
   let items: NewJobItem[];
   if (payload.kind === "price") {
-    if (!payload.filter || !payload.rule) throw new JobError("Scheduled price job is missing its rule or selection.");
-    const selection = await fetchTargetProducts(admin, payload.filter, MAX_JOB_VARIANTS);
+    if (!selection || !payload.rule) throw new JobError("Scheduled price job is missing its rule or selection.");
     items = await buildPriceItemsForTarget(admin, payload.rule, selection.products, payload.priceTarget);
     if (payload.advanced) items.push(...buildAdvancedTagItems(payload.advanced, selection.products));
   } else if (payload.kind === "tag") {
-    if (!payload.filter) throw new JobError("Scheduled tag job is missing its selection.");
-    const selection = await fetchTargetProducts(admin, payload.filter, MAX_JOB_VARIANTS);
+    if (!selection) throw new JobError("Scheduled tag job is missing its selection.");
     items = buildTagItems(payload.operation, selection.products);
   } else {
     throw new JobError(`Cannot build items for payload kind ${(payload as { kind: string }).kind}`);

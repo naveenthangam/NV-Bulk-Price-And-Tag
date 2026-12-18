@@ -162,9 +162,6 @@ export const GET_COLLECTIONS = /* GraphQL */ `
         id
         title
         handle
-        productsCount {
-          count
-        }
       }
     }
   }

@@ -1,0 +1,39 @@
+{
+  "payload": {
+    "export": "cart-lines-discounts-generate-run",
+    "target": "cart.lines.discounts.generate.run",
+    "input": {
+      "cart": {
+        "lines": [
+          {
+            "merchandise": {
+              "__typename": "ProductVariant",
+              "id": "gid://shopify/ProductVariant/2002",
+              "product": {
+                "id": "gid://shopify/Product/202"
+              }
+            }
+          }
+        ]
+      },
+      "discount": {
+        "metafield": {
+          "jsonValue": {
+            "12": [
+              "gid://shopify/Product/101"
+            ]
+          }
+        }
+      },
+      "enteredDiscountCodes": [
+        {
+          "code": "SAVE10",
+          "rejectable": true
+        }
+      ]
+    },
+    "output": {
+      "operations": []
+    }
+  }
+}

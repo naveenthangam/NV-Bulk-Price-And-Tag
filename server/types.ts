@@ -371,6 +371,8 @@ export type QueueMessage =
       shopId: number;
       jobId: number;
     }
+  /** Auto-revert a completed price change at its scheduled time */
+  | { kind: "run_revert"; shopId: number; jobId: number }
   | { kind: "export_products"; shopId: number; jobId: number }
   | { kind: "export_job_report"; shopId: number; jobId: number; targetJobId: number }
   // ── Bulk-operation pipeline (selection enumeration + export) ──────────────

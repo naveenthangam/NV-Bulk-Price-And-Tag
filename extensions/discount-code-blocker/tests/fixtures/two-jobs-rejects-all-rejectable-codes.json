@@ -1,0 +1,73 @@
+{
+  "payload": {
+    "export": "cart-lines-discounts-generate-run",
+    "target": "cart.lines.discounts.generate.run",
+    "input": {
+      "cart": {
+        "lines": [
+          {
+            "merchandise": {
+              "__typename": "ProductVariant",
+              "id": "gid://shopify/ProductVariant/2002",
+              "product": {
+                "id": "gid://shopify/Product/202"
+              }
+            }
+          },
+          {
+            "merchandise": {
+              "__typename": "ProductVariant",
+              "id": "gid://shopify/ProductVariant/1001",
+              "product": {
+                "id": "gid://shopify/Product/101"
+              }
+            }
+          }
+        ]
+      },
+      "discount": {
+        "metafield": {
+          "jsonValue": {
+            "12": [
+              "gid://shopify/Product/101"
+            ],
+            "15": [
+              "gid://shopify/Product/202"
+            ]
+          }
+        }
+      },
+      "enteredDiscountCodes": [
+        {
+          "code": "SAVE10",
+          "rejectable": true
+        },
+        {
+          "code": "STAFF",
+          "rejectable": false
+        },
+        {
+          "code": "VIP",
+          "rejectable": true
+        }
+      ]
+    },
+    "output": {
+      "operations": [
+        {
+          "enteredDiscountCodesReject": {
+            "codes": [
+              {
+                "code": "SAVE10"
+              },
+              {
+                "code": "VIP"
+              }
+            ],
+            "message": "Discount codes can't be used while these items are in your cart."
+          }
+        }
+      ]
+    }
+  }
+}

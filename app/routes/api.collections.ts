@@ -16,7 +16,6 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
         id: string;
         title: string;
         handle: string;
-        productsCount: { count: number } | null;
       }>;
     };
   }>(GET_COLLECTIONS, {
@@ -28,7 +27,6 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
     collections: data.collections.nodes.map((c) => ({
       id: c.id,
       title: c.title,
-      productCount: c.productsCount?.count ?? 0,
     })),
   });
 }

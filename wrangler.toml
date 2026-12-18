@@ -49,7 +49,7 @@ queue = "bpts-jobs"
 [[queues.consumers]]
 queue = "bpts-jobs"
 max_batch_size = 5        # messages per consumer invocation (each msg = 1 work batch)
-max_batch_timeout = 5     # seconds to wait filling a batch
+max_batch_timeout = 1     # seconds to wait filling a batch (kept low so jobs start promptly)
 max_retries = 5           # then the message goes to the DLQ
 dead_letter_queue = "bpts-jobs-dlq"
 
