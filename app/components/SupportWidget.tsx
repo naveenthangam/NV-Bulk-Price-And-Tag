@@ -8,7 +8,7 @@
 import { useState } from "react";
 
 const SUPPORT_EMAIL = "support@nvtrends.com";
-const HELP_DOCS_URL = "https://nvtrends.com";
+const HELP_DOCS_URL = "https://www.nvtrends.com/docs/bulk-price-tag-scheduler";
 
 function isValidEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
@@ -82,7 +82,7 @@ export function SupportWidget() {
                 <input
                   type="hidden"
                   name="_subject"
-                  value="Bulk Price & Tag Scheduler support request"
+                  value="NV Bulk Price Editor support request"
                 />
 
                 <label className="bpts-support__label">

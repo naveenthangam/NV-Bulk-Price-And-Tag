@@ -29,7 +29,7 @@ export default function Index() {
         padding: "0 1rem",
       }}
     >
-      <h1 style={{ fontSize: "1.5rem" }}>Bulk Price &amp; Tag Scheduler</h1>
+      <h1 style={{ fontSize: "1.5rem" }}>NV Bulk Price Editor</h1>
       <p style={{ color: "#555" }}>
         Bulk update prices, schedule sales with automatic revert, and manage product tags — right
         from your Shopify admin.

@@ -95,7 +95,7 @@ async function ensureDiscount(env: Env, shop: ShopRecord, admin: AdminClient): P
     };
   }>(DISCOUNT_AUTOMATIC_APP_CREATE, {
     automaticAppDiscount: {
-      title: "Discount code blocker — Bulk Price & Tag Scheduler",
+      title: "Discount code blocker — NV Bulk Price Editor",
       functionId,
       startsAt: "2020-01-01T00:00:00Z", // fixed past date → always active
       combinesWith: { orderDiscounts: false, productDiscounts: false, shippingDiscounts: false },

@@ -4,7 +4,7 @@
 
 import type { ShopRecord } from "../types";
 
-const DEFAULT_API_VERSION = "2025-10";
+const DEFAULT_API_VERSION = "2027-01";
 const MAX_RETRIES = 4;
 
 export class ShopifyGraphQLError extends Error {

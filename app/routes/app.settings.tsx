@@ -171,7 +171,7 @@ export default function SettingsPage() {
             {onboarding && (
               <Banner tone="info" title="Welcome — choose a plan to get started">
                 <p>
-                  Pick a plan to start using Bulk Price &amp; Tag Scheduler. You can start free and
+                  Pick a plan to start using NV Bulk Price Editor. You can start free and
                   upgrade anytime — paid plans include a {data.trialDays}-day free trial.
                 </p>
               </Banner>

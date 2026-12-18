@@ -1,7 +1,7 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
 client_id = "985a175bcbd6622d550196570152f7ff"
-name = "Bulk Price & Tag Scheduler"
+name = "NV Bulk Price Editor"
 application_url = "https://bulk-price-tag-scheduler.nvtrends.workers.dev"
 embedded = true
 
@@ -16,7 +16,7 @@ redirect_urls = [
 
 # Mandatory compliance (GDPR) webhooks + uninstall.
 [webhooks]
-api_version = "2025-10"
+api_version = "2027-01"
 
   [[webhooks.subscriptions]]
   topics = ["app/uninstalled"]

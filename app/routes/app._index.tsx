@@ -81,7 +81,7 @@ function HeroAction({
 }) {
   return (
     <Link to={to} className={`bpts-hero__action${primary ? " bpts-hero__action--primary" : ""}`}>
-      <IconTile name={icon} tone={primary ? "brand" : "dark"} />
+      <IconTile name={icon} />
       <span className="bpts-hero__action-text">
         <span className="bpts-hero__action-title">{title}</span>
         <span className="bpts-hero__action-desc">{text}</span>

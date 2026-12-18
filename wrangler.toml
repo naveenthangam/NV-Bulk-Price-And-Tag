@@ -1,5 +1,5 @@
 # ─────────────────────────────────────────────────────────────────────────────
-# Bulk Price & Tag Scheduler — Cloudflare Workers configuration
+# NV Bulk Price Editor — Cloudflare Workers configuration
 #
 # Before deploying:
 #   1. npm run d1:create        → paste the database_id below
@@ -26,7 +26,7 @@ enabled = false
 [vars]
 SHOPIFY_APP_URL = "https://bulk-price-tag-scheduler.nvtrends.workers.dev"
 SHOPIFY_SCOPES = "read_products,write_products,write_discounts"
-SHOPIFY_API_VERSION = "2025-10"
+SHOPIFY_API_VERSION = "2027-01"
 # "true" creates test billing charges (no real money). Set "false" at launch to
 # bill real merchants. NOTE: this flag does NOT affect whether the Billing API
 # is available — that requires the app's Distribution to be set to Public in the
