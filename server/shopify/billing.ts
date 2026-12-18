@@ -71,8 +71,8 @@ export const PLANS: Record<PlanKey, PlanDef> = {
     monthlyUpdateLimit: 10_000,
     features: [
       "Everything in Starter",
-      "Sale campaigns with auto-revert",
       "One-click rollback",
+      "Job report export (CSV)",
       "CSV price import",
       "10,000 updates / month",
     ],
@@ -87,7 +87,6 @@ export const PLANS: Record<PlanKey, PlanDef> = {
       "Everything in Pro",
       "Market, B2B & POS pricing",
       "Unlimited updates / month",
-      "Priority processing",
     ],
   },
 };
