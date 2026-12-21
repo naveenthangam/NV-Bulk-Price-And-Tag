@@ -11,6 +11,7 @@ import { PLANS } from "@server/shopify/billing";
 import { currentMonth, formatInTz } from "@server/utils/time";
 import { jobMethodLabel } from "@server/core/job-labels";
 import { JobsTable } from "~/components/JobsTable";
+import { MoreAppsCard } from "~/components/MoreAppsCard";
 
 export async function loader({ request, context }: LoaderFunctionArgs) {
   const { env, shop, plan } = await authenticate(request, context);
@@ -38,6 +39,7 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
       })),
     plan,
     planName: PLANS[plan].name,
+    shopDomain: shop.shop_domain,
   };
 }
 
@@ -109,7 +111,7 @@ const HOW_IT_WORKS = [
 ];
 
 export default function Dashboard() {
-  const { stats, usage, recentJobs, plan, planName } = useLoaderData<typeof loader>();
+  const { stats, usage, recentJobs, plan, planName, shopDomain } = useLoaderData<typeof loader>();
   const unlimited = plan === "unlimited";
   const usagePct = usage.limit > 0 ? Math.min((usage.used / usage.limit) * 100, 100) : 0;
   const left = Math.max(usage.limit - usage.used, 0);
@@ -238,6 +240,8 @@ export default function Dashboard() {
           <JobsTable jobs={recentJobs} compact />
         )}
       </Card>
+
+      <MoreAppsCard shopDomain={shopDomain} />
     </div>
   );
 }
